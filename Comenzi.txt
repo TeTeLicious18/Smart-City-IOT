@@ -1,0 +1,41 @@
+http://localhost:3000
+
+Grafana admin parolachestie
+
+# Stop the simulation (in the terminal running simulation.py)
+Ctrl+C
+
+# Deactivate Python virtual environment
+deactivate
+
+# Stop all Docker containers
+cd ~/smart-city-iot
+docker-compose down
+
+# That's it! Everything is stopped and saved.
+
+cd ~/smart-city-iot
+docker-compose up -d
+
+# 2. Wait ~2 minutes for Kafka to be ready
+sleep 120
+
+# 3. Verify services are running
+docker-compose ps
+# All should show "Up"
+
+# 4. Activate Python environment
+source venv/bin/activate
+
+# 5. Run simulation (Terminal 1)
+python3 simulation.py --devices 100 --zones 5
+
+# Install it directly
+docker exec -it spark-master pip install influxdb-client
+
+# Run spark job
+docker exec -it spark-master /opt/spark/bin/spark-submit \
+  --master spark://spark:7077 \
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0 \
+  /opt/spark/apps/spark_streaming.py
+```
