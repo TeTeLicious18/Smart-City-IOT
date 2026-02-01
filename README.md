@@ -1,63 +1,36 @@
-# 🏙️ Smart City IoT Data Platform
+# Smart City IoT Data Platform
 
 A cloud-based, end-to-end smart city data platform that ingests simulated sensor streams (traffic, air quality, weather), processes them in near-real time, and visualizes results through Grafana dashboards.
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)
-![Kafka](https://img.shields.io/badge/Apache-Kafka-231F20.svg)
-![Spark](https://img.shields.io/badge/Apache-Spark-E25A1C.svg)
-![InfluxDB](https://img.shields.io/badge/InfluxDB-2.7-22ADF6.svg)
-![Grafana](https://img.shields.io/badge/Grafana-10.2-F46800.svg)
+## Table of Contents
 
-## 📋 Table of Contents
+- [Architecture](#architecture)
+- [Features](#features)
+- [Prerequisites](#prerequisites)
+- [Quick Start](#quick-start)
+- [Configuration](#configuration)
+- [Sensor Types](#sensor-types)
+- [KPIs and Metrics](#kpis-and-metrics)
+- [Project Structure](#project-structure)
+- [Scalability](#scalability)
+- [License](#license)
 
-- [Architecture](#-architecture)
-- [Features](#-features)
-- [Prerequisites](#-prerequisites)
-- [Quick Start](#-quick-start)
-- [Configuration](#-configuration)
-- [Sensor Types](#-sensor-types)
-- [KPIs & Metrics](#-kpis--metrics)
-- [Project Structure](#-project-structure)
-- [Scalability](#-scalability)
-- [License](#-license)
+## Architecture
 
-## 🏗️ Architecture
+The platform consists of the following components:
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          SMART CITY IoT PLATFORM                             │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  ┌──────────────┐     ┌──────────────┐     ┌──────────────────────────────┐ │
-│  │   Simulated  │     │    MQTT      │     │         Apache Kafka         │ │
-│  │   Sensors    │────▶│  Mosquitto   │────▶│  (Topics per domain+zone)    │ │
-│  │  (Python)    │     │   (Optional) │     │  traffic.zone_1, air.zone_2  │ │
-│  └──────────────┘     └──────────────┘     └──────────────────────────────┘ │
-│        │                                              │                      │
-│        │              ┌───────────────────────────────┘                      │
-│        │              ▼                                                      │
-│        │     ┌──────────────────────────────┐                               │
-│        │     │   Spark Structured Streaming │                               │
-│        │     │   - ETL & Aggregation        │                               │
-│        │     │   - Latency Tracking         │                               │
-│        │     │   - Anomaly Detection        │                               │
-│        │     └──────────────────────────────┘                               │
-│        │                    │                                                │
-│        │                    ▼                                                │
-│        │     ┌──────────────────────────────┐     ┌───────────────────────┐ │
-│        │     │         InfluxDB             │────▶│       Grafana         │ │
-│        │     │    (Time-Series Storage)     │     │   (Dashboards)        │ │
-│        │     └──────────────────────────────┘     └───────────────────────┘ │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+- **Simulated Sensors (Python)**: Generate traffic, air quality, and weather data
+- **MQTT Broker (Mosquitto)**: Optional gateway for sensor data
+- **Apache Kafka**: Message streaming with topics per domain and zone
+- **Spark Structured Streaming**: Real-time ETL, aggregation, and latency tracking
+- **InfluxDB**: Time-series storage for processed data
+- **Grafana**: Visualization dashboards
 
-## ✨ Features
+## Features
 
 ### Multi-Domain Sensor Simulation
 - **Traffic Monitoring**: Vehicle count, average speed, occupancy, incident detection
-- **Air Quality**: PM2.5, PM10, NO₂, CO levels with AQI computation
+- **Air Quality**: PM2.5, PM10, NO2, CO levels with AQI computation
 - **Weather**: Temperature, humidity, pressure, rainfall, wind speed
 
 ### Multi-Tenant Architecture
@@ -66,7 +39,7 @@ A cloud-based, end-to-end smart city data platform that ingests simulated sensor
 - Per-zone aggregations and dashboards
 
 ### Real-Time Processing
-- **Spark Structured Streaming** with exactly-once semantics
+- Spark Structured Streaming with exactly-once semantics
 - Rolling window aggregations (1-min, 5-min)
 - Late data handling with 2-minute watermarks
 - Latency tracking (p50, p95, p99)
@@ -77,19 +50,19 @@ A cloud-based, end-to-end smart city data platform that ingests simulated sensor
 - Packet loss simulation: 0-3%
 - Message sizes: 100-600 bytes
 
-## 📦 Prerequisites
+## Prerequisites
 
-- **Docker** & **Docker Compose** v2.0+
-- **Python** 3.8+
-- **8GB RAM** minimum (16GB recommended)
-- **Ports available**: 2181, 3000, 7077, 8080, 8081, 8086, 9092, 29092
+- Docker and Docker Compose v2.0+
+- Python 3.8+
+- 8GB RAM minimum (16GB recommended)
+- Ports available: 2181, 3000, 7077, 8080, 8081, 8086, 9092, 29092
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/smart-city-iot.git
-cd smart-city-iot
+git clone https://github.com/TeTeLicious18/Smart-City-IOT.git
+cd Smart-City-IOT
 ```
 
 ### 2. Start All Services
@@ -131,13 +104,14 @@ docker exec -it spark-master /opt/spark/bin/spark-submit \
 ```
 
 ### 6. Access Dashboards
+
 | Service   | URL                       | Credentials     |
 |-----------|---------------------------|-----------------|
 | Grafana   | http://localhost:3000     | admin / admin   |
 | Spark UI  | http://localhost:8080     | -               |
 | InfluxDB  | http://localhost:8086     | admin / adminpassword |
 
-## ⚙️ Configuration
+## Configuration
 
 ### Simulation Parameters
 ```bash
@@ -158,7 +132,6 @@ python simulation.py \
 | `--duration` | None            | Simulation duration in seconds |
 
 ### Docker Services
-All services are configured in `docker-compose.yml`:
 
 | Service       | Port(s)       | Description                 |
 |---------------|---------------|-----------------------------|
@@ -170,7 +143,7 @@ All services are configured in `docker-compose.yml`:
 | Grafana       | 3000          | Visualization               |
 | Mosquitto     | 1883, 9001    | MQTT broker (optional)      |
 
-## 📊 Sensor Types
+## Sensor Types
 
 ### Traffic Sensors (40% of devices)
 ```json
@@ -222,27 +195,28 @@ All services are configured in `docker-compose.yml`:
 }
 ```
 
-## 📈 KPIs & Metrics
+## KPIs and Metrics
 
 ### Latency Measurements
+
 | Metric              | Description                          | Target     |
 |---------------------|--------------------------------------|------------|
-| Sensor → Kafka      | Device to broker latency             | < 100 ms   |
-| Kafka → Spark       | Ingestion latency                    | < 500 ms   |
+| Sensor to Kafka     | Device to broker latency             | < 100 ms   |
+| Kafka to Spark      | Ingestion latency                    | < 500 ms   |
 | Spark Processing    | Window aggregation time              | < 1000 ms  |
-| End-to-End          | Sensor → Grafana visibility          | < 2000 ms  |
+| End-to-End          | Sensor to Grafana visibility         | < 2000 ms  |
 
 ### Throughput Targets
-- **Sustained**: 500+ messages/second
-- **Peak**: 2000+ messages/second
-- **Consumer Lag**: < 1000 records
+- Sustained: 500+ messages/second
+- Peak: 2000+ messages/second
+- Consumer Lag: < 1000 records
 
 ### Data Quality
 - Late data rate: < 1%
 - Duplicate rate: < 0.1%
 - Exactly-once semantics with checkpointing
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 smart-city-iot/
@@ -259,7 +233,7 @@ smart-city-iot/
     └── spark_streaming.py  # Mounted to Spark container
 ```
 
-## 📐 Scalability
+## Scalability
 
 ### Tested Configurations
 
@@ -275,7 +249,7 @@ smart-city-iot/
 2. Add Spark workers for higher throughput
 3. Consider InfluxDB clustering for storage at scale
 
-## 🛑 Stopping Services
+## Stopping Services
 
 ```bash
 # Option A: Automated shutdown
@@ -289,10 +263,6 @@ docker-compose down
 
 Data is preserved in Docker volumes and will persist across restarts.
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-**Built with ❤️ for Smart City Research**
